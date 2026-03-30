@@ -1,0 +1,151 @@
+@{
+    ViewData["Title"] = "Book Ticket";
+    var train = (RailwaySystem.Web.Models.Train)ViewBag.Train;
+    var fareRule = (RailwaySystem.Web.Models.FareRule)ViewBag.FareRule;
+    var classType = (string)ViewBag.ClassType;
+}
+
+<div class="container mx-auto px-6 py-12 max-w-4xl">
+    <div class="flex items-center space-x-4 mb-8">
+        <a asp-action="Search" class="text-gray-400 hover:text-blue-600 transition"><i class="fas fa-arrow-left"></i></a>
+        <h1 class="text-3xl font-bold text-gray-900">Passenger Details</h1>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Form -->
+        <div class="lg:col-span-2">
+            <form asp-action="ConfirmBooking" method="post" id="bookingForm" class="space-y-6">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="trainNo" value="@train.TrainNo" />
+                <input type="hidden" name="classType" value="@classType" />
+
+                <div id="passengerList" class="space-y-6">
+                    <!-- Passenger 1 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 passenger-card">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-gray-800">Passenger 1</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                <input name="passengers[0].Name" required class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Enter name as on ID" />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                                <input type="number" name="passengers[0].Age" required class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Age" />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                                <select name="passengers[0].Gender" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="addPassenger()" class="w-full py-3 border-2 border-dashed border-gray-300 rounded-2xl text-gray-500 font-bold hover:border-blue-500 hover:text-blue-600 transition">
+                    <i class="fas fa-plus mr-2"></i> Add Another Passenger
+                </button>
+
+                <div class="bg-yellow-50 p-6 rounded-2xl border border-yellow-100">
+                    <h4 class="text-yellow-800 font-bold mb-2 flex items-center">
+                        <i class="fas fa-exclamation-triangle mr-2"></i> Important Note
+                    </h4>
+                    <p class="text-yellow-700 text-sm">Please ensure the names match the government-issued photo ID. Journey date is set to 7 days from today for this demonstration.</p>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl shadow-lg transition transform hover:scale-[1.01]">
+                    Confirm & Pay ₹ <span id="totalFareDisplay">@fareRule.BaseFare</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Summary Sidebar -->
+        <div class="lg:col-span-1">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 sticky top-24">
+                <h3 class="font-bold text-gray-900 mb-6 border-b pb-4">Journey Summary</h3>
+                <div class="space-y-4 mb-8">
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase font-bold">Train</p>
+                        <p class="font-bold text-gray-800">@train.TrainName (@train.TrainNo)</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase font-bold">Class</p>
+                        <p class="font-bold text-gray-800">@classType</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase font-bold">Base Fare</p>
+                        <p class="font-bold text-gray-800">₹ @fareRule.BaseFare per person</p>
+                    </div>
+                </div>
+                
+                <div class="border-t pt-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-500">Subtotal</span>
+                        <span class="font-bold" id="subtotal">₹ @fareRule.BaseFare</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xl">
+                        <span class="font-bold text-gray-900">Total</span>
+                        <span class="font-extrabold text-blue-600" id="total">₹ @fareRule.BaseFare</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let passengerCount = 1;
+        const baseFare = @fareRule.BaseFare;
+
+        function addPassenger() {
+            if (passengerCount >= 6) {
+                alert("Maximum 6 passengers allowed per booking.");
+                return;
+            }
+            
+            const list = document.getElementById('passengerList');
+            const newPassenger = document.createElement('div');
+            newPassenger.className = 'bg-white p-6 rounded-2xl shadow-sm border border-gray-200 passenger-card';
+            newPassenger.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-gray-800">Passenger ${passengerCount + 1}</h3>
+                    <button type="button" onclick="this.closest('.passenger-card').remove(); updateFare();" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                        <input name="passengers[${passengerCount}].Name" required class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Enter name as on ID" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                        <input type="number" name="passengers[${passengerCount}].Age" required class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Age" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                        <select name="passengers[${passengerCount}].Gender" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option>Male</option>
+                            <option>Female</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            list.appendChild(newPassenger);
+            passengerCount++;
+            updateFare();
+        }
+
+        function updateFare() {
+            const currentCount = document.querySelectorAll('.passenger-card').length;
+            const total = currentCount * baseFare;
+            document.getElementById('totalFareDisplay').innerText = total;
+            document.getElementById('subtotal').innerText = '₹ ' + total;
+            document.getElementById('total').innerText = '₹ ' + total;
+        }
+    </script>
+}

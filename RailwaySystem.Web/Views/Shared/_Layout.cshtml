@@ -1,0 +1,94 @@
+@using Microsoft.AspNetCore.Identity
+@using RailwaySystem.Web.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Railway Reservation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-gray-50 flex flex-col min-h-screen font-sans">
+    <header class="bg-blue-800 text-white shadow-lg sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <a asp-controller="Home" asp-action="Index" class="text-2xl font-bold tracking-tight flex items-center">
+                    <i class="fas fa-train mr-2 text-yellow-400"></i> RailSystem
+                </a>
+                <div class="hidden md:flex space-x-6 ml-10">
+                    <a asp-controller="Home" asp-action="Index" class="hover:text-blue-200 transition">Home</a>
+                    <a asp-controller="Booking" asp-action="Search" class="hover:text-blue-200 transition">Book Ticket</a>
+                    <a asp-controller="Booking" asp-action="PNRStatus" class="hover:text-blue-200 transition">PNR Status</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Admin" asp-action="Dashboard" class="text-yellow-400 font-semibold hover:text-yellow-300 transition">Admin Panel</a>
+                    }
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <div class="flex items-center space-x-4">
+                        <span class="hidden sm:inline text-sm">Hello, @((await UserManager.GetUserAsync(User))?.FullName ?? User.Identity?.Name)</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
+                            <button type="submit" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition text-sm font-medium">Logout</button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div class="flex items-center space-x-4">
+                        <a asp-controller="Account" asp-action="Login" class="hover:text-blue-200 transition text-sm font-medium">Login</a>
+                        <a asp-controller="Account" asp-action="Register" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition text-sm font-medium">Register</a>
+                    </div>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="flex-grow">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <h3 class="text-white text-lg font-bold mb-4">RailSystem</h3>
+                    <p class="text-sm">Modernizing railway reservations for a faster and more efficient travel experience. Book your journey today.</p>
+                </div>
+                <div>
+                    <h3 class="text-white text-lg font-bold mb-4">Quick Links</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a asp-controller="Home" asp-action="Index" class="hover:text-white transition">Home</a></li>
+                        <li><a asp-controller="Booking" asp-action="Search" class="hover:text-white transition">Search Trains</a></li>
+                        <li><a asp-controller="Booking" asp-action="PNRStatus" class="hover:text-white transition">Check PNR Status</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-white text-lg font-bold mb-4">Support</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-white transition">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white transition">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-sm">
+                <p>&copy; 2026 Online Railway Reservation & Management System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

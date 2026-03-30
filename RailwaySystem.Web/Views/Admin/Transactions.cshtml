@@ -1,0 +1,82 @@
+@model IEnumerable<RailwaySystem.Web.Models.Reservation>
+@{
+    ViewData["Title"] = "Daily Transactions";
+    decimal totalReceived = Model.Sum(r => r.TotalFare);
+    // This would ideally include cancellation refunds too
+}
+
+<div class="flex flex-col md:flex-row min-h-screen bg-gray-100">
+    <!-- Sidebar -->
+    <aside class="w-full md:w-64 bg-gray-900 text-white p-6">
+        <h2 class="text-xl font-bold mb-8 flex items-center">
+            <i class="fas fa-user-shield mr-2 text-yellow-400"></i> Admin Panel
+        </h2>
+        <nav class="space-y-4">
+            <a asp-action="Dashboard" class="block py-2 px-4 hover:bg-gray-800 rounded-lg transition">Dashboard</a>
+            <a asp-action="Stations" class="block py-2 px-4 hover:bg-gray-800 rounded-lg transition">Stations</a>
+            <a asp-action="Trains" class="block py-2 px-4 hover:bg-gray-800 rounded-lg transition">Trains</a>
+            <a asp-action="Routes" class="block py-2 px-4 hover:bg-gray-800 rounded-lg transition">Routes</a>
+            <a asp-action="FareRules" class="block py-2 px-4 hover:bg-gray-800 rounded-lg transition">Fare Rules</a>
+            <a asp-action="Transactions" class="block py-2 px-4 bg-blue-600 rounded-lg font-medium">Transactions</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-2xl font-bold text-gray-800">Daily Cash Transactions</h1>
+            <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition flex items-center">
+                <i class="fas fa-file-excel mr-2"></i> Export to Excel
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500">
+                <p class="text-sm text-gray-500 font-bold uppercase">Total Received</p>
+                <p class="text-3xl font-black text-gray-900 mt-1">₹ @totalReceived.ToString("N2")</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-red-500">
+                <p class="text-sm text-gray-500 font-bold uppercase">Total Refunded</p>
+                <p class="text-3xl font-black text-gray-900 mt-1">₹ 0.00</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
+                <p class="text-sm text-gray-500 font-bold uppercase">Net Revenue</p>
+                <p class="text-3xl font-black text-gray-900 mt-1">₹ @totalReceived.ToString("N2")</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-bold">
+                    <tr>
+                        <th class="px-6 py-3">Date</th>
+                        <th class="px-6 py-3">PNR</th>
+                        <th class="px-6 py-3">User</th>
+                        <th class="px-6 py-3">Type</th>
+                        <th class="px-6 py-3 text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @foreach (var trans in Model)
+                    {
+                        <tr>
+                            <td class="px-6 py-4 text-sm">@trans.BookingDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="px-6 py-4 font-mono font-bold text-blue-600">@trans.PNR</td>
+                            <td class="px-6 py-4">@trans.User?.Email</td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-bold">CREDIT</span>
+                            </td>
+                            <td class="px-6 py-4 text-right font-bold">₹ @trans.TotalFare.ToString("N2")</td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="px-6 py-10 text-center text-gray-500">No transactions recorded for today.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>

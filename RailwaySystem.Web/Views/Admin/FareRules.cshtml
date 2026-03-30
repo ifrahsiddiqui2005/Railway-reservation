@@ -1,0 +1,69 @@
+@model IEnumerable<RailwaySystem.Web.Models.FareRule>
+@{
+    ViewData["Title"] = "Manage Fare Rules";
+}
+
+<div class="flex flex-col md:flex-row min-h-screen bg-gray-100">
+    <!-- Sidebar -->
+    <aside class="w-full md:w-64 bg-gray-900 text-white p-6">
+        <h2 class="text-xl font-bold mb-8 flex items-center">
+            <i class="fas fa-user-shield mr-2 text-yellow-400"></i> Admin Panel
+        </h2>
+        <nav class="space-y-4">
+            <a asp-action="Dashboard" class="block py-2 px-4 hover:bg-gray-800 rounded-lg transition">Dashboard</a>
+            <a asp-action="Stations" class="block py-2 px-4 hover:bg-gray-800 rounded-lg transition">Stations</a>
+            <a asp-action="Trains" class="block py-2 px-4 hover:bg-gray-800 rounded-lg transition">Trains</a>
+            <a asp-action="Routes" class="block py-2 px-4 hover:bg-gray-800 rounded-lg transition">Routes</a>
+            <a asp-action="FareRules" class="block py-2 px-4 bg-blue-600 rounded-lg font-medium">Fare Rules</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8">
+        <h1 class="text-2xl font-bold text-gray-800 mb-8">Fare Calculation Rules</h1>
+
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-bold">
+                    <tr>
+                        <th class="px-6 py-3">Class Type</th>
+                        <th class="px-6 py-3">Base Fare (₹)</th>
+                        <th class="px-6 py-3">Rate per KM (₹)</th>
+                        <th class="px-6 py-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @foreach (var rule in Model)
+                    {
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 font-bold text-blue-600">@rule.ClassType</td>
+                            <td class="px-6 py-4">@rule.BaseFare.ToString("F2")</td>
+                            <td class="px-6 py-4">@rule.PerKmRate.ToString("F2")</td>
+                            <td class="px-6 py-4">
+                                <button class="text-blue-600 hover:underline font-medium text-sm">Edit Rule</button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="px-6 py-10 text-center text-gray-500">
+                                <p>No fare rules defined.</p>
+                                <form asp-action="SeedFareRules" method="post" class="mt-4">
+                                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Seed Default Rules</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="mt-8 bg-blue-50 p-6 rounded-xl border border-blue-100">
+            <h3 class="text-blue-800 font-bold mb-2 flex items-center">
+                <i class="fas fa-info-circle mr-2"></i> How Fare is Calculated
+            </h3>
+            <p class="text-blue-700 text-sm">Total Fare = Base Fare + (Distance in KM × Rate per KM). This is applied per passenger based on the selected class of travel.</p>
+        </div>
+    </main>
+</div>
